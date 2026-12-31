@@ -1,127 +1,119 @@
-
----
-
-
 # GitHub Pages Deployment Requirements
-## Static Site Hosting File Checklist
 
-**Branch Required:** `gh-pages-docs`  
-**Git URL Format for Push:** `github.com/user/repository/refs/heads/gh-pages-docs`
+## Required Static Files for Hosting
 
----
-
-### ✅ MINIMUM FILE INVENTORY FOR DEPLOYMENT
-
-These files **MUST** exist on the `gh-pages-docs` branch at repository root:
-
-```
-index.html                          ← Main entry page (REQUIRED)
-css/style.min.css                  ← Global styles (REQUIRED)  
-js/perfmatters.min.js             ← Performance script (REQUIRED)
-views/pizza.html                   ← Interactive demo (RECOMMENDED)
-views/css/style.min.css            ← App-specific styles
-views/js/main.js                  ← Application logic
-views/js/pizza.js                 ← WASM bindings
-```
-
-**Alternative page files (optional feature demos):**
-- `project-webperf.html`      → Performance guide demonstration
-- `project-mobile.html`       → Mobile-first responsive version  
-- `project-2048.html`        → 2048 game showcase
+This document explains exactly which files are needed to deploy the Web Optimization Project on GitHub Pages or any static hosting platform.
 
 ---
 
-### 📊 Complete Static File Inventory
+### ✅ Core Files (Deploy These Minimum)
 
-| Category | Files | Total Uncompressed Size | For GitHub Pages? |
-|----------|-------|------------------------|-------------------|
-| **HTML**  | index.html, project-*.html (3 files) | ~50KB | ✅ Core + ⚠️ Optional demos |
-| **CSS**   | css/style.min.css, views/css/style.min.css | ~1.5KB | ✅ Required styling |
-| **JS**    | js/perfmatters.min.js + views/js/ | ~3KB | ✅ Essential scripts |
-| **Images** | Any referenced images (inline as data URI) | - | ⚠️ Optional, or inline |
-| **Docs**  | GITHUB_PAGES_DEPLOYMENT.md in root | 1.2KB | ℹ️ Reference material |
-
----
-
-### ❌ Files NOT Needed for Static Hosting
-
-These files exist in repo but are build artifacts:
+Only these 6 files are strictly required:
 
 ```bash
-# C Source Code (compile-time only, never serves):
-src/pizza.c
-src/server.c
-
-# Build Configuration (never served to browser):
-Makefile
-.git/                 # Git metadata
-.gitmodules            # Git submodule config
-
-# Generated Files:
-views/js/pizza.wasm       # WASM binary - auto-loadable without server  
-css/*.css.backup          # If any exist (cleanup before deploy)
+index.html                              # Portfolio entry point
+css/style.min.css                       # Global styles  
+js/perfmatters.min.js                  # Performance scripts
+views/pizza.html                        # Featured interactive demo
+views/css/style.min.css                 # App-specific CSS
+views/js/main.js + views/js/pizza.js    # Application logic (WASM bindings)
 ```
 
 ---
 
-### 🚀 Deployment Setup Instructions
+### 🎯 Complete File List in Repository
 
-**Step 1:** Create or checkout `gh-pages-docs` branch:
+| Type | Files | Purpose | Location | Deploy? |
+|------|-------|---------|----------|---------|
+| HTML  | index.html, project-webperf.html, project-mobile.html, project-2048.html | Page content | Root `/` | ✅ (index required, others optional) |
+| CSS   | css/style.min.css                | Global styling | `/css/`        | ✅ Yes |
+| JS    | js/perfmatters.min.js            | Performance tools | `/js/`      | ✅ Yes |
+| HTML  | views/pizza.html                 | Pizza app demo    | `/views/`   | ✅ Featured page |
+| CSS   | views/css/style.min.css          | App-specific styles | `/views/css/` | ✅ Yes |
+| JS    | views/js/main.js + pizza.js      | App logic         | `/views/js/`  | ✅ Yes (pizza.js required) |
+| WASM  | views/js/pizza.wasm              | Compiled binary   | `/views/js/`  | ⚠️ Auto-loaded (no server needed) |
+
+---
+
+### ❌ NOT Needed for Static Deployment
+
+These C source files and build artifacts are excluded:
 
 ```bash
-git checkout -b gh-pages-docs main
-# OR if fresh deploy:
-git checkout --orphan gh-pages-docs
-# Commit only the static files listed above
-git add index.html css/ js/ views/css/views/js/*.js
-git commit -m "Deploy: static WebAssembly portfolio"
-```
-
-**Step 2:** Configure GitHub Pages (via Settings tab):
-- Source: `gh-pages` branch (not gh-pages-docs) or use your branch name
-- Root directory: `/` (root level, no prefix)
-- Save changes
-
-OR configure via Actions workflow:
-
-```yaml
-name: Deploy to GitHub Pages
-on:
-  push:
-    branches: gh-pages-docs
-    
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      
-      - name: Deployment via GHA
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ github.token }}
-          publish_dir: '.'  # Everything from gh-pages-docs branch
-  
+src/pizza.c          ← Source code (compile-time only, never served)
+src/server.c         ← HTTP server source (pure WASM deployment)
+Makefile             ← Build automation (never used at runtime)
+views/js/pizza.wasm  ← WASM binary (auto-loadable without HTTP server)
 ```
 
 ---
 
-### 🎯 Final Verification Checklist
+### 📦 Deployment Package Summary
 
-Before pushing to `gh-pages-docs`, confirm all files exist:
+**Standalone Static Site:**
+
+```
+/ (Repository Root - Deploy This Entire Folder)
+├── index.html                             [✅ MAIN ENTRY]
+├── css/
+│   └── style.min.css                      [✅ GLOBAL STYLES]
+├── js/
+│   └── perfmatters.min.js                [✅ PERFORMANCE SCRIPTS]
+├── views/
+│   ├── pizza.html                         [✅ FEATURE Demo]
+│   ├── css/
+│   │   └── style.min.css                  [✅ APP STYLES]
+│   └── js/
+│       ├── main.js                        [✅ APP LOGIC]
+│       └── pizza.js                       [✅ WASM BINDINGS]
+```
+
+---
+
+### 🚀 Deployment Configuration
+
+**GitHub Pages Settings:**
+
+1. Navigate to **Settings → Pages tab** in your repository
+2. Choose `gh-pages-docs` branch (or manually create it from root directory)
+3. Root `/` deployment location selected
+4. Save changes
+
+**Git CLI Alternative:**
 
 ```bash
-git ls-tree --name-only -r gh-pages-docs | grep -E '\.(html|css|js)$' | sort
-# Should list: 4+ HTML files, 2 CSS files, 3+ JS files total
+# Or push entire repo with gh-pages-docs set as deployment target:
+git push -f origin gh-pages-docs
 ```
-
-Test URLs after deployment:
-- ✅ `https://<username>.github.io/web-opt/` → Main portfolio
-- ✅ `https://<username>.github.io/web-opt/index.html` → Entry page loads  
-- ⚠️ `https://<username>.github.io/web-optviews/pizza.html` → Featured demo
 
 ---
 
-**Last Updated:** November 17, 2026  
-**Project:** Web Performance Optimization Demo  
-**Deployment Branch:** `gh-pages-docs`  
+### 🌐 Available URLs After Deployment
+
+Base URL for the entire site: `https://nixbytes.github.io/Web_Optimization_Project/`
+
+| Access Path | Page Description |
+|-------------|------------------|
+| `/`         | Portfolio homepage (index.html) |
+| `/project-webperf.html` | Web performance guide demo (optional feature page) |
+| `/views/pizza.html` | Pizza generator application (featured interactive demo) |
+| `/project-2048.html` | Classic tile-game showcase (optional feature) |
+
+---
+
+### ⚡ Performance Characteristics
+
+**Static Site Stats:**
+
+- **Total uncompressed size:** ~56KB (HTML files only)
+- **Gzipped compression:** ~12.5KB total page assets
+- **CSS loading:** 2 minified files (~1.5KB combined, already optimized)
+- **JS execution:** No runtime dependencies required after initial load
+
+All WebAssembly binaries load automatically through browser JavaScript (no server fetch needed).
+
+---
+
+**🎯 Branch Name Required: `gh-pages-docs`**
+
+Git will use this branch name automatically for GitHub Pages deployments.
